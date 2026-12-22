@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { attributionRpcArgs, type AttributionFilter } from "@/lib/attributionFilter";
+import type { NuboStudentRow } from "@/lib/nuboStudentsCsv";
 
 export interface StudentProfile {
     id: string;
@@ -291,7 +292,17 @@ export const getStudentStats = async (filters?: StudentFilters): Promise<Student
     return data as any as StudentStats;
 };
 
-export const importNuboStudents = async (students: any[]): Promise<{ imported_whitelist_entries: number, updated_existing_profiles: number }> => {
+export interface NuboImportResult {
+    imported_whitelist_entries: number;
+    already_listed: number;
+    /** Linhas da planilha com telefone ausente ou inválido. */
+    rejected_lines: string[];
+    entries_with_data: number;
+    ambiguous_phones: number;
+    updated_existing_profiles: number;
+}
+
+export const importNuboStudents = async (students: NuboStudentRow[]): Promise<NuboImportResult> => {
     const { data, error } = await supabase
         .rpc('import_nubo_students' as any, { students });
 
