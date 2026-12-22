@@ -9,7 +9,7 @@ import { StudentActivityModal } from "@/components/students/StudentActivityModal
 import { StudentFilterModal } from "@/components/students/StudentFilterModal";
 import { StudentStats } from "@/components/students/StudentStats";
 import { getStudents, getStudentStats, StudentProfile, importNuboStudents, StudentFilters } from "@/services/studentsService";
-import Papa from "papaparse";
+import { parseNuboStudentsCsv, summarizeLines } from "@/lib/nuboStudentsCsv";
 import { toast } from "sonner";
 import { Filter } from "lucide-react";
 import { useStudentFilters } from "@/hooks/useStudentFilters";
@@ -73,34 +73,45 @@ export default function Students() {
     };
 
     const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
+        const input = event.target;
+        const file = input.files?.[0];
         if (!file) return;
 
-        Papa.parse(file, {
-            header: true,
-            skipEmptyLines: true,
-            complete: async (results) => {
-                try {
-                    toast.loading("Importing students...", { id: "import-toast" }); // Using id to update later
-                    const { imported_whitelist_entries, updated_existing_profiles } = await importNuboStudents(results.data);
-                    toast.success(`Import successful! Added ${imported_whitelist_entries} to whitelist and updated ${updated_existing_profiles} existing profiles.`, { id: "import-toast" });
-                    queryClient.invalidateQueries({ queryKey: ["students"] });
-                    queryClient.invalidateQueries({ queryKey: ["studentStats"] });
-                } catch (error) {
-                    console.error("Import error:", error);
-                    toast.error("Failed to import students. Please try again.", { id: "import-toast" });
-                } finally {
-                    // Reset input
-                    if (fileInputRef.current) {
-                        fileInputRef.current.value = "";
-                    }
-                }
-            },
-            error: (error) => {
-                console.error("CSV Parse error:", error);
-                toast.error("Failed to parse CSV file.");
+        const id = "import-toast";
+        toast.loading("Importando alunos...", { id });
+        try {
+            const { rows, unreadableLines } = parseNuboStudentsCsv(await file.text());
+            const result = await importNuboStudents(rows);
+
+            const warnings = [
+                result.rejected_lines.length > 0 &&
+                    `Telefone ausente ou inválido, não importado. Linhas: ${summarizeLines(result.rejected_lines)}.`,
+                unreadableLines.length > 0 &&
+                    `Algum dado não foi reconhecido e ficou de fora. Linhas: ${summarizeLines(unreadableLines)}.`,
+                result.ambiguous_phones > 0 &&
+                    `Telefones repetidos com pessoas diferentes, sem dados para o cadastro: ${result.ambiguous_phones}.`,
+            ].filter(Boolean);
+            const summary = `Novos na lista: ${result.imported_whitelist_entries}. Já estavam: ${result.already_listed}. ` +
+                `Com dados para o cadastro: ${result.entries_with_data}. Perfis marcados agora: ${result.updated_existing_profiles}.`;
+
+            if (warnings.length > 0) {
+                // Fica na tela até a pessoa fechar: ela precisa anotar as linhas.
+                toast.warning("Importação concluída com avisos", {
+                    id, description: [summary, ...warnings].join(" "), duration: Infinity, closeButton: true,
+                });
+            } else {
+                toast.success("Importação concluída", { id, description: summary });
             }
-        });
+            queryClient.invalidateQueries({ queryKey: ["students"] });
+            queryClient.invalidateQueries({ queryKey: ["studentStats"] });
+        } catch (error) {
+            // Erro de leitura do arquivo tem texto próprio; o do banco não vai para a tela.
+            const isFileError = error instanceof Error && !("code" in error);
+            console.error("Falha ao importar alunos Nubo");
+            toast.error(isFileError ? error.message : "Não foi possível importar os alunos. Tente novamente.", { id });
+        } finally {
+            input.value = "";
+        }
     };
 
     const handleViewDetails = (student: StudentProfile) => {
