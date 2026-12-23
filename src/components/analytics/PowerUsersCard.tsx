@@ -161,7 +161,6 @@ export function PowerUsersCard({ count, change, powerUsersList, dateRange }: Pow
                     <p className="text-sm font-medium truncate flex-1" title={user.userName}>
                       {user.userName}
                     </p>
-                    <NuboStudentBadge isNubo={nuboFlags[user.userId]} />
                     <div className="flex-shrink-0 bg-chart-3/10 rounded-md px-2 py-0.5 flex items-center gap-1">
                       <span className="text-sm font-bold text-chart-3">
                         {user.accessCount}
@@ -187,6 +186,7 @@ export function PowerUsersCard({ count, change, powerUsersList, dateRange }: Pow
                   ) : (
                     <span className="text-xs text-muted-foreground/60 mt-0.5">Telefone não disponível</span>
                   )}
+                  <NuboStudentBadge isNubo={nuboFlags[user.userId]} className="mt-1" />
                 </div>
               </div>
             ))}

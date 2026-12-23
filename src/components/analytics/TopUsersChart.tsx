@@ -103,14 +103,13 @@ export function TopUsersChart({ dateRange, attribution }: { dateRange?: DateRang
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="font-medium truncate">{user.name}</span>
-                      <NuboStudentBadge isNubo={nuboFlags[user.id]} />
                       {user.sessions > 1 && (
                         <span className="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 font-medium">
                           Recorrente
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-4 mt-1 text-xs text-muted-foreground">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <RefreshCw className="h-3 w-3" />
                         {user.sessions} {user.sessions === 1 ? 'sessão' : 'sessões'}
@@ -123,6 +122,7 @@ export function TopUsersChart({ dateRange, attribution }: { dateRange?: DateRang
                         <Heart className="h-3 w-3" />
                         {user.favorites} favs atuais
                       </span>
+                      <NuboStudentBadge isNubo={nuboFlags[user.id]} />
                     </div>
                   </div>
 
