@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from "react";
+import { NuboStudentBadge } from "@/components/students/NuboStudentBadge";
+import { useNuboStudentFlags } from "@/hooks/useNuboStudentFlags";
 import { MessageSquare, ChevronLeft, ChevronRight, User, Cloud, Loader2, MapPin, GraduationCap, Calendar, Hash, Filter, GitBranch, Target, Search, ChevronUp, CalendarDays, Phone, Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -283,6 +285,7 @@ export function ChatExamplesPanel({ fullPage = false }: ChatExamplesPanelProps) 
   });
 
   const visibleUsers = filteredUsers.slice(0, visibleCount);
+  const nuboFlags = useNuboStudentFlags([...visibleUsers.map((user) => user.user_id), activeConversation?.user_id]);
 
   // Load more messages for current conversation
   const loadMoreMessages = async () => {
@@ -508,6 +511,7 @@ export function ChatExamplesPanel({ fullPage = false }: ChatExamplesPanelProps) 
                   >
                     {user.funnel_stage}
                   </Badge>
+                  {nuboFlags[user.user_id] && <NuboStudentBadge isNubo />}
                   <span className="text-xs text-muted-foreground">
                     {user.total_messages} msgs
                   </span>
@@ -654,6 +658,7 @@ export function ChatExamplesPanel({ fullPage = false }: ChatExamplesPanelProps) 
                 </div>
                 <div className="min-w-0 flex-1">
                   <h4 className="font-semibold truncate">{activeConversation.user_name}</h4>
+                  <NuboStudentBadge isNubo={nuboFlags[activeConversation.user_id]} />
                   <div className="flex items-center gap-2">
                     {activeConversation.age && (
                       <span className="text-xs text-muted-foreground">{activeConversation.age} anos</span>

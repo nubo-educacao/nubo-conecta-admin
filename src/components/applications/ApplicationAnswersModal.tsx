@@ -1,3 +1,4 @@
+import { NuboStudentBadge } from "@/components/students/NuboStudentBadge";
 import {
     Dialog,
     DialogContent,
@@ -119,6 +120,8 @@ function ComplexDataRenderer({ value, field }: { value: unknown; field?: Partner
 // ─── Component ────────────────────────────────────────────────────────────
 
 interface ApplicationAnswersModalProps {
+    /** Só o admin envia: o portal do parceiro não deve mostrar. */
+    isNuboStudent?: boolean;
     application: ApplicationWithDetails | null;
     formFields: PartnerFormField[];
     open: boolean;
@@ -126,6 +129,7 @@ interface ApplicationAnswersModalProps {
 }
 
 export default function ApplicationAnswersModal({
+    isNuboStudent,
     application,
     formFields,
     open,
@@ -302,7 +306,10 @@ export default function ApplicationAnswersModal({
             <DialogContent className="max-w-2xl h-[85vh] flex flex-col p-0">
                 <div className="p-6 pb-2 shrink-0">
                     <DialogHeader>
-                        <DialogTitle>Respostas — {application.full_name || "Estudante"}</DialogTitle>
+                        <DialogTitle className="flex flex-wrap items-center gap-2">
+                            Respostas — {application.full_name || "Estudante"}
+                            <NuboStudentBadge isNubo={isNuboStudent} />
+                        </DialogTitle>
                         <DialogDescription>
                             Dados estruturados seguindo a ordem do formulário do parceiro.
                         </DialogDescription>

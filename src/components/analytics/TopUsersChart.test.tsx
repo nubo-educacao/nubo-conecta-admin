@@ -4,6 +4,7 @@ import { useTopUsers } from '@/hooks/useAnalyticsData';
 import { downloadAnalyticsCsv } from '@/lib/analyticsCsv';
 
 vi.mock('@/hooks/useAnalyticsData', () => ({ useTopUsers: vi.fn() }));
+vi.mock('@/hooks/useNuboStudentFlags', () => ({ useNuboStudentFlags: () => ({ a: true, b: false }) }));
 vi.mock('@/lib/analyticsCsv', () => ({ downloadAnalyticsCsv: vi.fn() }));
 const dateRange = { from: new Date('2026-06-15T03:00:00Z'), to: new Date('2026-06-16T03:00:00Z') };
 
@@ -27,6 +28,6 @@ it('uses message volume for bars and exports exactly the visible ranking and per
   expect(useTopUsers).toHaveBeenLastCalledWith(dateRange);
   expect(container.querySelector('[style*="66.666"]')?.getAttribute('style')).toContain('66.666');
   fireEvent.click(screen.getByRole('button', { name: 'Exportar ranking' }));
-  expect(downloadAnalyticsCsv).toHaveBeenCalledWith(expect.any(Array), [['A', 3, 2, 0], ['B', 2, 1, 20]], 'ranking-mensagens', dateRange);
+  expect(downloadAnalyticsCsv).toHaveBeenCalledWith(expect.any(Array), [['A', 'Sim', 3, 2, 0], ['B', 'Não', 2, 1, 20]], 'ranking-mensagens', dateRange);
   expect(screen.queryByRole('button', { name: 'Match Realizado' })).not.toBeInTheDocument();
 });

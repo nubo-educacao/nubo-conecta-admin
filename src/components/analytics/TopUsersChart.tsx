@@ -1,3 +1,6 @@
+import { useMemo } from "react";
+import { NuboStudentBadge, nuboStudentLabel } from "@/components/students/NuboStudentBadge";
+import { useNuboStudentFlags } from "@/hooks/useNuboStudentFlags";
 import type { AttributionFilter } from "@/lib/attributionFilter";
 import { attributionArg } from "@/lib/commandCenterAttribution";
 import { downloadAnalyticsCsv } from "@/lib/analyticsCsv";
@@ -11,10 +14,11 @@ import { Button } from "@/components/ui/button";
 
 export function TopUsersChart({ dateRange, attribution }: { dateRange?: DateRange; attribution?: AttributionFilter }) {
   const { data: users, isLoading, error } = useTopUsers(dateRange, ...attributionArg(attribution));
+  const nuboFlags = useNuboStudentFlags(useMemo(() => (users ?? []).map(user => user.id), [users]));
   const handleExportRanking = () => {
     if (!users?.length) return;
-    downloadAnalyticsCsv(['Nome', 'Mensagens de usuário', 'Sessões no período', 'Favoritos atuais'],
-      users.map(user => [user.name, user.messages, user.sessions, user.favorites]), 'ranking-mensagens', dateRange);
+    downloadAnalyticsCsv(['Nome', 'Aluno Nubo', 'Mensagens de usuário', 'Sessões no período', 'Favoritos atuais'],
+      users.map(user => [user.name, nuboStudentLabel(nuboFlags[user.id]), user.messages, user.sessions, user.favorites]), 'ranking-mensagens', dateRange);
   };
 
   if (isLoading) {
@@ -99,6 +103,7 @@ export function TopUsersChart({ dateRange, attribution }: { dateRange?: DateRang
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="font-medium truncate">{user.name}</span>
+                      <NuboStudentBadge isNubo={nuboFlags[user.id]} />
                       {user.sessions > 1 && (
                         <span className="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 font-medium">
                           Recorrente

@@ -1,10 +1,12 @@
 // Big numbers do Command Center: tooltips inteiros (portal) e Power Users alinhado ao topo.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MessageSquare } from "lucide-react";
 import { StatCard } from "./StatCard";
 import { PowerUsersCard } from "./PowerUsersCard";
 import { TotalUsersCard } from "./TotalUsersCard";
+
+vi.mock("@/hooks/useNuboStudentFlags", () => ({ useNuboStudentFlags: () => ({ u1: true }) }));
 
 const MSG_TIP = "Mensagens enviadas por usuários no período selecionado.";
 
@@ -52,5 +54,6 @@ describe("Power Users", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^Power Users/ }));
     expect(screen.getByRole("dialog")).toHaveTextContent("Ana");
+    expect(screen.getByText("Aluno Nubo")).toBeInTheDocument();
   });
 });

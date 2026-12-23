@@ -1,3 +1,5 @@
+import { nuboStudentLabel } from "@/components/students/NuboStudentBadge";
+import { useNuboStudentFlags } from "@/hooks/useNuboStudentFlags";
 import React, { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from "@/components/ui/card";
@@ -20,6 +22,7 @@ interface ShadowResult {
 }
 
 interface UserPreviewData {
+  id: string;
   full_name: string;
   enem_score: number | null;
   family_income_per_capita: number | null;
@@ -34,6 +37,7 @@ export default function ShadowTestPanel() {
   const [results, setResults] = useState<ShadowResult[] | null>(null);
   const [userPreview, setUserPreview] = useState<UserPreviewData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const nuboFlags = useNuboStudentFlags([userPreview?.id]);
 
   const loadUserPreview = async () => {
     if (!profileId.trim()) return;
@@ -61,6 +65,7 @@ export default function ShadowTestPanel() {
       }
 
       setUserPreview({
+        id: (profileRes.data as any).id,
         full_name: (profileRes.data as any).full_name ?? "Sem nome",
         enem_score: (prefRes.data as any)?.enem_score ?? null,
         family_income_per_capita: (prefRes.data as any)?.family_income_per_capita ?? null,
@@ -211,6 +216,7 @@ export default function ShadowTestPanel() {
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mt-3">Dados do Perfil</p>
               <div className="text-sm space-y-1">
                 <p><span className="font-medium">Nome:</span> {userPreview.full_name}</p>
+                <p><span className="font-medium">Aluno Nubo:</span> {nuboStudentLabel(nuboFlags[userPreview.id])}</p>
                 <p><span className="font-medium">ENEM:</span> {userPreview.enem_score ?? <span className="text-muted-foreground">Não informado</span>}</p>
                 <p>
                   <span className="font-medium">Renda per capita:</span>{" "}

@@ -11,6 +11,7 @@ import {
     type ApplicationWithDetails,
 } from "@/services/applicationsService";
 import { calculateApplicationProgress } from "@/utils/calculateApplicationProgress";
+import { useNuboStudentFlags, type NuboStudentFlags } from "@/hooks/useNuboStudentFlags";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -45,12 +46,14 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip,
 async function exportToExcel(
     applications: ApplicationWithDetails[],
     formFieldsMap: Record<string, PartnerFormField[]>,
-    phases?: OpportunityPhase[]
+    phases?: OpportunityPhase[],
+    nuboFlags?: NuboStudentFlags
 ) {
     const sheets = buildMultiSheetApplicationsExport(applications, formFieldsMap, {
         showPartnerColumn: true,
         formFieldsMap,
         phases,
+        nuboFlags,
     });
     await downloadApplicationsXlsx(sheets, `candidaturas_${new Date().toISOString().slice(0, 10)}.xlsx`);
     toast.success("Arquivo exportado com sucesso!");
@@ -105,6 +108,7 @@ export default function PartnerApplications() {
         queryKey: ["applicationsWithDetails", "all", attribution],
         queryFn: () => getApplicationsWithDetails(undefined, attribution),
     });
+    const nuboFlags = useNuboStudentFlags(useMemo(() => applications.map((app) => app.user_id), [applications]));
 
     // Currently selected Oportunidade (notified by ApplicationsTable via
     // onPartnerFilterChange) — only used to label the progress chart now;
@@ -191,7 +195,7 @@ export default function PartnerApplications() {
                     </p>
                 </div>
                 <Button
-                    onClick={() => exportToExcel(filteredApps, formFieldsMap, allPhases)}
+                    onClick={() => exportToExcel(filteredApps, formFieldsMap, allPhases, nuboFlags)}
                     disabled={filteredApps.length === 0}
                     className="flex items-center gap-2"
                 >
@@ -292,6 +296,7 @@ export default function PartnerApplications() {
                         onPartnerFilterChange={setPartnerFilter}
                         institutions={institutions}
                         phases={allPhases}
+                        nuboFlags={nuboFlags}
                         onFilteredDataChange={setFilteredApps}
                     />
                 </CardContent>
@@ -300,6 +305,7 @@ export default function PartnerApplications() {
             {/* Answers Modal */}
             <ApplicationAnswersModal
                 application={selectedApp}
+                isNuboStudent={selectedApp ? nuboFlags[selectedApp.user_id] : undefined}
                 formFields={selectedApp ? (formFieldsMap[selectedApp.partner_id] || []) : []}
                 open={modalOpen}
                 onOpenChange={setModalOpen}
