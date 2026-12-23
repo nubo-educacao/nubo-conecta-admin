@@ -48,24 +48,25 @@ describe("navegação educacional agrupada", () => {
     ]);
   });
 
-  it("preserva programas, pipeline e logs em um único nível de abas", () => {
+  it("preserva programas, pipeline, notas parciais e logs em um único nível de abas", () => {
     renderPage();
 
-    // Três abas irmãs — nada de abas dentro de abas.
+    // Quatro abas irmãs — nada de abas dentro de abas.
     expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual([
       "Programas",
       "Importação (ETL)",
+      "Notas parciais (SiSU)",
       "Logs de Processamento",
     ]);
     expect(screen.getByText("Gestão de programas preservada")).toBeVisible();
 
     openTab("Importação (ETL)");
     expect(screen.getByText("Pipeline ETL preservado")).toBeVisible();
-    expect(screen.queryAllByRole("tab")).toHaveLength(3);
+    expect(screen.queryAllByRole("tab")).toHaveLength(4);
 
     openTab("Logs de Processamento");
     expect(screen.getByText("Uploads e logs persistentes preservados")).toBeVisible();
-    expect(screen.queryAllByRole("tab")).toHaveLength(3);
+    expect(screen.queryAllByRole("tab")).toHaveLength(4);
   });
 });
 
