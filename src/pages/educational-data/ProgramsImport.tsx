@@ -3,10 +3,11 @@ import Programs from "@/pages/Programs";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DataPipeline from "./DataPipeline";
 import EtlProcessingLogs from "./EtlProcessingLogs";
+import SisuPartialCutoffs from "./SisuPartialCutoffs";
 
 // Um único nível de abas: antes "Importação" abria outro TabsList dentro dela
 // (abas dentro de abas). Pipeline e logs agora são irmãos de "Programas".
-const TABS = ["programs", "import", "logs"] as const;
+const TABS = ["programs", "import", "partial", "logs"] as const;
 type TabValue = (typeof TABS)[number];
 
 export default function ProgramsImport() {
@@ -31,6 +32,7 @@ export default function ProgramsImport() {
         <TabsList aria-label="Seções de programas e importação">
           <TabsTrigger value="programs">Programas</TabsTrigger>
           <TabsTrigger value="import">Importação (ETL)</TabsTrigger>
+          <TabsTrigger value="partial">Notas parciais (SiSU)</TabsTrigger>
           <TabsTrigger value="logs">Logs de Processamento</TabsTrigger>
         </TabsList>
         <TabsContent value="programs" className="mt-4">
@@ -38,6 +40,9 @@ export default function ProgramsImport() {
         </TabsContent>
         <TabsContent value="import" className="mt-4">
           <DataPipeline />
+        </TabsContent>
+        <TabsContent value="partial" className="mt-4">
+          <SisuPartialCutoffs />
         </TabsContent>
         <TabsContent value="logs" className="mt-4">
           <EtlProcessingLogs />
