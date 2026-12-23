@@ -31,6 +31,8 @@ import type { ApplicationWithDetails, PartnerOption, OpportunityPhase } from "@/
 import { getPartnerFormFieldsMap } from "@/services/applicationsService";
 import { calculateApplicationProgress } from "@/utils/calculateApplicationProgress";
 import { Checkbox } from "@/components/ui/checkbox";
+import { nuboStudentLabel } from "@/components/students/NuboStudentBadge";
+import type { NuboStudentFlags } from "@/hooks/useNuboStudentFlags";
 import { Plus } from "lucide-react";
 
 // ─── Status helpers ──────────────────────────────────────────────────────────
@@ -94,6 +96,8 @@ interface ApplicationsTableProps {
      */
     institutions?: PartnerOption[];
     onFilteredDataChange?: (applications: ApplicationWithDetails[]) => void;
+    /** Coluna "Aluno Nubo". Só o admin envia: o portal do parceiro não deve mostrar. */
+    nuboFlags?: NuboStudentFlags;
     // Props for Opportunity Phases — also powers the Fase filter dropdown (ADR-0014)
     phases?: OpportunityPhase[];
     onPhaseChange?: (appId: string, phaseId: string | null) => void;
@@ -162,6 +166,7 @@ export default function ApplicationsTable({
     phases = [],
     onPhaseChange,
     onBulkPhaseChange,
+    nuboFlags,
 }: ApplicationsTableProps) {
     const showOpportunityColumn = !!partners;
     const showInstitutionColumn = !!institutions;
@@ -295,6 +300,7 @@ export default function ApplicationsTable({
 
     const columnCount =
         2 + // Nome, Whatsapp
+        (nuboFlags ? 1 : 0) +
         (onBulkPhaseChange ? 1 : 0) +
         (showInstitutionColumn ? 1 : 0) +
         (showOpportunityColumn ? 1 : 0) +
@@ -444,6 +450,7 @@ export default function ApplicationsTable({
                             )}
                             <TableHead>Nome</TableHead>
                             <TableHead>Whatsapp</TableHead>
+                            {nuboFlags && <TableHead className="whitespace-nowrap">Aluno Nubo</TableHead>}
                             {showInstitutionColumn && <TableHead>Parceiro</TableHead>}
                             {showOpportunityColumn && <TableHead>Oportunidade</TableHead>}
                             <TableHead>Status</TableHead>
@@ -478,6 +485,7 @@ export default function ApplicationsTable({
                                     <TableCell className="whitespace-nowrap">
                                         {formatPhone(app.phone)}
                                     </TableCell>
+                                    {nuboFlags && <TableCell>{nuboStudentLabel(nuboFlags[app.user_id])}</TableCell>}
                                     {showInstitutionColumn && (
                                         <TableCell className="whitespace-nowrap">
                                             {app.institution_name || "—"}

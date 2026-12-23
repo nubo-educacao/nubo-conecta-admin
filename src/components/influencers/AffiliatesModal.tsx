@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
     Dialog,
@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/table";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { nuboStudentLabel } from "@/components/students/NuboStudentBadge";
+import { useNuboStudentFlags } from "@/hooks/useNuboStudentFlags";
 
 interface AffiliatesModalProps {
     open: boolean;
@@ -42,6 +44,7 @@ export default function AffiliatesModal({
 }: AffiliatesModalProps) {
     const [loading, setLoading] = useState(false);
     const [affiliates, setAffiliates] = useState<AffiliateUser[]>([]);
+    const nuboFlags = useNuboStudentFlags(useMemo(() => affiliates.map((user) => user.id), [affiliates]));
 
     useEffect(() => {
         if (open && influencerCode) {
@@ -77,6 +80,7 @@ export default function AffiliatesModal({
                             <TableRow>
                                 <TableHead>Nome</TableHead>
                                 <TableHead>Telefone</TableHead>
+                                <TableHead className="whitespace-nowrap">Aluno Nubo</TableHead>
                                 <TableHead>Idade</TableHead>
                                 <TableHead>Cidade</TableHead>
                                 <TableHead>Cadastro</TableHead>
@@ -86,13 +90,13 @@ export default function AffiliatesModal({
                         <TableBody>
                             {loading ? (
                                 <TableRow>
-                                    <TableCell colSpan={6} className="text-center py-10">
+                                    <TableCell colSpan={7} className="text-center py-10">
                                         <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
                                     </TableCell>
                                 </TableRow>
                             ) : affiliates.length === 0 ? (
                                 <TableRow>
-                                    <TableCell colSpan={6} className="text-center py-10 text-muted-foreground">
+                                    <TableCell colSpan={7} className="text-center py-10 text-muted-foreground">
                                         Nenhum afiliado encontrado para este influencer.
                                     </TableCell>
                                 </TableRow>
@@ -101,6 +105,7 @@ export default function AffiliatesModal({
                                     <TableRow key={user.id}>
                                         <TableCell className="font-medium whitespace-nowrap">{user.full_name || "Sem nome"}</TableCell>
                                         <TableCell className="whitespace-nowrap">{user.phone || "-"}</TableCell>
+                                        <TableCell>{nuboStudentLabel(nuboFlags[user.id])}</TableCell>
                                         <TableCell>{user.age || "-"}</TableCell>
                                         <TableCell>{user.city || "-"}</TableCell>
                                         <TableCell className="whitespace-nowrap">

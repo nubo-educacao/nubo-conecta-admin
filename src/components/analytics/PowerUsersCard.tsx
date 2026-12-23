@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { UserCheck, ChevronRight, Copy, Check, Download } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -13,6 +13,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { downloadAnalyticsCsv } from "@/lib/analyticsCsv";
+import { NuboStudentBadge, nuboStudentLabel } from "@/components/students/NuboStudentBadge";
+import { useNuboStudentFlags } from "@/hooks/useNuboStudentFlags";
 import type { DateRange } from "@/lib/analytics-queries";
 
 interface PowerUser {
@@ -32,6 +34,7 @@ interface PowerUsersCardProps {
 export function PowerUsersCard({ count, change, powerUsersList, dateRange }: PowerUsersCardProps) {
   const [open, setOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const nuboFlags = useNuboStudentFlags(useMemo(() => powerUsersList.map(user => user.userId), [powerUsersList]));
   const isPositive = change && change > 0;
   const isNegative = change && change < 0;
 
@@ -61,8 +64,8 @@ export function PowerUsersCard({ count, change, powerUsersList, dateRange }: Pow
   };
 
   const handleExportCSV = () => downloadAnalyticsCsv(
-    ['Nome', 'Sessões no período'],
-    powerUsersList.map(user => [user.userName, user.accessCount]),
+    ['Nome', 'Aluno Nubo', 'Sessões no período'],
+    powerUsersList.map(user => [user.userName, nuboStudentLabel(nuboFlags[user.userId]), user.accessCount]),
     'power-users-top50', dateRange,
   );
 
@@ -183,6 +186,7 @@ export function PowerUsersCard({ count, change, powerUsersList, dateRange }: Pow
                   ) : (
                     <span className="text-xs text-muted-foreground/60 mt-0.5">Telefone não disponível</span>
                   )}
+                  <NuboStudentBadge isNubo={nuboFlags[user.userId]} className="mt-1" />
                 </div>
               </div>
             ))}

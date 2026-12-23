@@ -9,6 +9,8 @@
 import type { ApplicationWithDetails, OpportunityPhase } from "@/services/applicationsService";
 import type { PartnerFormField } from "@/services/partnerPortalService";
 import { calculateApplicationProgress } from "@/utils/calculateApplicationProgress";
+import { nuboStudentLabel } from "@/components/students/NuboStudentBadge";
+import type { NuboStudentFlags } from "@/hooks/useNuboStudentFlags";
 import { parseIncomeValue, formatIncomeBreakdown, formatCurrencyBRL } from "@/lib/incomeFormat";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -25,6 +27,8 @@ export interface BuildApplicationsExportOptions {
     formFieldsMap?: Record<string, PartnerFormField[]>;
     /** When provided (non-empty), a Fase column is added. */
     phases?: OpportunityPhase[];
+    /** Coluna "Aluno Nubo". Só na exportação do admin, nunca na do portal do parceiro. */
+    nuboFlags?: NuboStudentFlags;
 }
 
 interface FieldGroup {
@@ -147,6 +151,7 @@ export function buildApplicationsExport(
     const fixedHeaders = [
         "Nome",
         "Whatsapp",
+        ...(options.nuboFlags ? ["Aluno Nubo"] : []),
         ...(options.showPartnerColumn ? ["Parceiro"] : []),
         "Oportunidade",
         ...(showPhaseColumn ? ["Fase"] : []),
@@ -173,6 +178,7 @@ export function buildApplicationsExport(
         const fixedCols = [
             app.full_name || "—",
             app.phone || "—",
+            ...(options.nuboFlags ? [nuboStudentLabel(options.nuboFlags[app.user_id])] : []),
             ...(options.showPartnerColumn ? [app.institution_name || "—"] : []),
             app.partner_name || "—",
             ...(showPhaseColumn ? [getPhaseStr(app, options.phases)] : []),

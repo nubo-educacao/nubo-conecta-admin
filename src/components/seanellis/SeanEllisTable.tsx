@@ -10,6 +10,9 @@ import {
 import { SeanEllisScore } from "@/services/seanEllisService";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { useMemo } from "react";
+import { nuboStudentLabel } from "@/components/students/NuboStudentBadge";
+import { useNuboStudentFlags } from "@/hooks/useNuboStudentFlags";
 import { Check, Minus, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 
 interface SeanEllisTableProps {
@@ -20,6 +23,8 @@ interface SeanEllisTableProps {
 }
 
 export function SeanEllisTable({ data, sortBy, sortOrder, onSort }: SeanEllisTableProps) {
+    const nuboFlags = useNuboStudentFlags(useMemo(() => (data ?? []).map((item) => item.user_id), [data]));
+
     const renderSortIcon = (field: string) => {
         if (sortBy !== field) return <ArrowUpDown className="ml-2 h-4 w-4 text-muted-foreground/30" />;
         return sortOrder === "asc" ? (
@@ -61,6 +66,7 @@ export function SeanEllisTable({ data, sortBy, sortOrder, onSort }: SeanEllisTab
                             </div>
                         </TableHead>
                         <TableHead>Whatsapp</TableHead>
+                        <TableHead className="whitespace-nowrap">Aluno Nubo</TableHead>
                         <TableHead
                             className="cursor-pointer hover:bg-muted/50 transition-colors"
                             onClick={() => onSort?.("identified")}
@@ -107,6 +113,7 @@ export function SeanEllisTable({ data, sortBy, sortOrder, onSort }: SeanEllisTab
                             </TableCell>
                             <TableCell>{item.full_name}</TableCell>
                             <TableCell>{item.whatsapp_raw}</TableCell>
+                            <TableCell>{nuboStudentLabel(item.user_id ? nuboFlags[item.user_id] : undefined)}</TableCell>
                             <TableCell>
                                 {item.user_id ? (
                                     <Check className="h-4 w-4 text-green-500" />
