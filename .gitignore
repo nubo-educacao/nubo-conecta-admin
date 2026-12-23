@@ -28,3 +28,5 @@ scratch/
 test-enrich.js
 test-detail.js
 scratch-*.cjs
+# Dados de produção nunca entram no repositório (NUB-SUP-99)
+backup_prod_data*.sql
